@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师端 - 送考管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#">送考管理系统 - 教师端</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="list-group">
+                <!-- 修复所有路径，添加 /teacher 前缀 -->
+                <a th:href="@{/teacher/students}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-users me-2"></i>学生管理
+                </a>
+                <a th:href="@{/teacher/classes}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-chalkboard me-2"></i>班级管理
+                </a>
+                <a th:href="@{/teacher/exam-sessions}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-calendar-alt me-2"></i>考试场次管理
+                </a>
+                <a th:href="@{/teacher/buses}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-bus me-2"></i>车辆管理
+                </a>
+                <a th:href="@{/teacher/teachers}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-chalkboard-teacher me-2"></i>教师管理
+                </a>
+                <a th:href="@{/teacher/routes}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-route me-2"></i>路线管理
+                </a>
+                <a th:href="@{/teacher/arrangements/departure}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-paper-plane me-2"></i>送考安排
+                </a>
+                <a th:href="@{/teacher/arrangements/return}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-home me-2"></i>返程安排
+                </a>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="jumbotron">
+                <h1 class="display-4">欢迎使用送考管理系统</h1>
+                <p class="lead">请从左侧菜单选择操作功能</p>
+                <hr class="my-4">
+                <p>系统功能包括：学生管理、考试安排、车辆调度、路线规划等。</p>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card text-white bg-primary mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">学生总数</h5>
+                                    <h2 class="card-text">1,588</h2>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-users fa-3x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card text-white bg-success mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">考试场次</h5>
+                                    <h2 class="card-text">4</h2>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-calendar-alt fa-3x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

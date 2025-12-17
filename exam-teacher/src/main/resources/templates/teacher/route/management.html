@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>路线管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+    <style>
+        .route-details { max-height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#">送考管理系统 - 教师端</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/teacher}">首页</a></li>
+                    <li class="breadcrumb-item active">路线管理</li>
+                </ol>
+            </nav>
+
+            <!-- 操作提示 -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">路线列表</h5>
+                    <div>
+                        <a th:href="@{/teacher/routes/add}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 添加路线
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="routeTable" class="table table-striped table-hover">
+                            <thead>
+                            <tr>
+                                <th>路线名称</th>
+                                <th>描述</th>
+                                <th>发车时间</th>
+                                <th>返程时间</th>
+                                <th>车辆</th>
+                                <th>教师</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="route : ${routes}">
+                                <td>
+                                    <strong th:text="${route.routeName}"></strong>
+                                    <button class="btn btn-sm btn-link"
+                                            onclick="showRouteDetails(${route.id})">
+                                        详情
+                                    </button>
+                                </td>
+                                <td th:text="${route.description}"></td>
+                                <td th:text="${#temporals.format(route.departureTime, 'HH:mm')}"></td>
+                                <td th:text="${#temporals.format(route.returnTime, 'HH:mm')}"></td>
+                                <td>
+                                        <span th:each="rb, stat : ${route.buses}"
+                                              th:text="${rb.bus.busNumber} + (${stat.last} ? '' : ', ')">
+                                        </span>
+                                </td>
+                                <td>
+                                        <span th:each="rt, stat : ${route.teachers}"
+                                              th:text="${rt.teacher.name} + (${stat.last} ? '' : ', ')">
+                                        </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{/teacher/routes/{id}/edit(id=${route.id})}"
+                                           class="btn btn-warning">
+                                            编辑
+                                        </a>
+                                        <form th:action="@{/teacher/routes/{id}/delete(id=${route.id})}"
+                                              method="post" style="display:inline;">
+                                            <button type="submit" class="btn btn-danger"
+                                                    onclick="return confirm('确定删除这条路线吗？')">
+                                                删除
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 路线详情模态框 -->
+<div class="modal fade" id="routeDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">路线详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="routeDetailContent">
+                <!-- 详情内容将通过JavaScript动态加载 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('#routeTable').DataTable({
+            language: {
+                url: '//cdn.datatables.net/plug-ins/1.11.5/i18n/zh-CN.json'
+            },
+            pageLength: 10,
+            order: [[0, 'asc']]
+        });
+    });
+
+    // 显示路线详情
+    function showRouteDetails(routeId) {
+        fetch(`/teacher/routes/${routeId}/detail`)
+            .then(response => response.json())
+            .then(route => {
+                let content = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>基本信息</h6>
+                            <p><strong>路线名称：</strong>${route.routeName}</p>
+                            <p><strong>描述：</strong>${route.description || '无'}</p>
+                            <p><strong>发车时间：</strong>${route.departureTime}</p>
+                            <p><strong>返程时间：</strong>${route.returnTime}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>车辆信息</h6>
+                            <ul>
+                                ${route.busNumbers.map(bus => `<li>${bus}</li>`).join('') || '<li>无车辆</li>'}
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <h6>跟车教师</h6>
+                            <ul>
+                                ${route.teacherNames.map(teacher => `<li>${teacher}</li>`).join('') || '<li>无教师</li>'}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>停靠点</h6>
+                            <div class="route-details">
+                                <ol>
+                                    ${route.stops && route.stops.length > 0 ?
+                    route.stops.sort((a, b) => a.stopOrder - b.stopOrder)
+                        .map(stop => `<li>${stop.stopName} (${stop.stopAddress})</li>`).join('')
+                    : '<li>无停靠点</li>'}
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('routeDetailContent').innerHTML = content;
+                new bootstrap.Modal(document.getElementById('routeDetailModal')).show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('获取路线详情失败');
+            });
+    }
+</script>
+</body>
+</html>
